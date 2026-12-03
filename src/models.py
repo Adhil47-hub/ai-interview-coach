@@ -9,14 +9,17 @@ class ResumeAnalysis(BaseModel):
     improvements: list[str] = Field(description="Actionable resume improvements")
     interview_topics: list[str] = Field(description="Areas likely worth preparing for")
 
-class InterviewQuestions(BaseModel):
+class InterviewQuestion(BaseModel):
     question: str = Field(description="Actual Interview questions based on the resume and job description")
     topic: str = Field(description="Topic for interview preparation based on the resume and job description")
     difficulty: str = Field(description="Easy, Medium, Hard")
     evaluation_criteria: list[str] = Field(description="What a good answer should cover")
 
 class InterviewQuestionSet(BaseModel):
-    question_set: list[InterviewQuestions] 
+    question_set: list[InterviewQuestion] = Field(
+        min_length=10,
+        max_length=10,
+    )
     
 class AnswerEvaluation(BaseModel):
     score: int = Field(ge=0, le=100, description="Score out of 100")
@@ -25,3 +28,17 @@ class AnswerEvaluation(BaseModel):
     feedback: str = Field(description="Internal Evaluation")
     needs_follow_up: bool = Field(description="Whether a follow-up question is needed")
     follow_up_question: str | None = None 
+
+class FollowUpExchange(BaseModel):
+    question: str
+    answer: str
+    evaluation: AnswerEvaluation
+
+class InterviewResponse(BaseModel):
+    question: InterviewQuestion
+    answer: str
+    evaluation: AnswerEvaluation
+    follow_ups: list[FollowUpExchange] = Field(
+        default_factory=list, 
+        max_length=2
+        )
